@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ed Hill — AI Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --black: #080808;
+    --white: #F8F8F8;
+    --red: #DC2626;
+    --red-dim: #991B1B;
+    --red-pale: rgba(220,38,38,0.08);
+    --red-border: rgba(220,38,38,0.2);
+    --surface: #111;
+    --rule: #1E1E1E;
+    --mid: #555;
+    --muted: #333;
+    --text: #CCCCCC;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── BROADCAST TICKER ── */
+  .ticker {
+    background: var(--red);
+    padding: 10px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .ticker-badge {
+    background: var(--white);
+    color: var(--red);
+    font-family: 'Anton', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    padding: 0 20px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-right: 20px;
+    align-self: stretch;
+  }
+
+  .ticker-scroll {
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .ticker-track {
+    display: inline-flex;
+    animation: tickscroll 25s linear infinite;
+  }
+
+  .ticker-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.9);
+    padding: 0 40px;
+    letter-spacing: 0.06em;
+  }
+  .ticker-item strong { color: #fff; font-weight: 500; }
+  .ticker-sep { color: rgba(255,255,255,0.4); padding: 0; }
+
+  @keyframes tickscroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 52px;
+    background: rgba(8,8,8,0.97);
+    border-bottom: 1px solid var(--rule);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--red);
+    padding: 5px 12px;
+    font-family: 'Anton', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: #fff;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .nav-logo {
+    font-family: 'Anton', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    color: var(--white);
+  }
+  .nav-logo span { color: var(--red); }
+
+  .nav-mono {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--mid);
+    letter-spacing: 0.06em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* scanline effect */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(255,255,255,0.008) 2px,
+      rgba(255,255,255,0.008) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 0;
+    align-items: stretch;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* LEFT */
+  .hero-left {
+    padding: 80px 52px 60px;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .broadcast-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: up 0.5s 0.1s forwards;
+  }
+  .broadcast-label::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  .hero-headline {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(68px, 8.5vw, 128px);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    color: var(--white);
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: up 0.7s 0.2s forwards;
+  }
+
+  .hero-headline .red { color: var(--red); }
+
+  .hero-headline .outline {
+    -webkit-text-stroke: 2px var(--white);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.78;
+    max-width: 500px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: up 0.7s 0.32s forwards;
+  }
+  .hero-sub strong { color: var(--white); font-weight: 500; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--red);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 17px 34px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    opacity: 0;
+    animation: up 0.6s 0.44s forwards;
+  }
+  .btn:hover {
+    background: #B91C1C;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 36px rgba(220,38,38,0.3);
+  }
+  .arr { transition: transform 0.2s; }
+  .btn:hover .arr { transform: translateX(4px); }
+
+  /* hero stats */
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadein 0.7s 0.7s forwards;
+  }
+
+  .hs {
+    display: flex;
+    flex-direction: column;
+  }
+  .hs-n {
+    font-family: 'Anton', sans-serif;
+    font-size: 32px;
+    letter-spacing: 0.02em;
+    color: var(--red);
+    line-height: 1;
+  }
+  .hs-l {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  /* RIGHT: GAP VISUALIZER */
+  .hero-right {
+    background: var(--surface);
+    padding: 52px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-left: 1px solid var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gap-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadein 0.5s 0.4s forwards;
+  }
+
+  .gap-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadein 0.5s 0.5s forwards;
+  }
+  .gap-title span { color: var(--red); }
+
+  /* the gap bars */
+  .gap-bars {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0;
+    opacity: 0;
+    animation: fadein 0.5s 0.7s forwards;
+  }
+
+  .gap-week {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .gap-week-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.06em;
+    width: 52px;
+    flex-shrink: 0;
+    padding-bottom: 4px;
+  }
+
+  .gap-week-bars {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .gap-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gap-bar-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    width: 68px;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+  }
+  .gap-bar-label.insiders { color: var(--red); }
+  .gap-bar-label.others { color: #333; }
+
+  .gap-bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gap-bar-fill {
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0%;
+    transition: width 1.8s ease;
+  }
+  .gap-bar-fill.red { background: var(--red); }
+  .gap-bar-fill.grey { background: #2A2A2A; }
+
+  .gap-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* now line */
+  .gap-now {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    border-top: 1px solid var(--red);
+    padding-top: 10px;
+  }
+
+  .gap-now-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 0.1em;
+    flex: 1;
+  }
+
+  .gap-now-cta {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--red);
+    cursor: default;
+    letter-spacing: 0.04em;
+    animation: flash 1.5s infinite;
+  }
+
+  @keyframes flash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* week counter */
+  .gap-footer {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadein 0.5s 1.2s forwards;
+  }
+
+  .gap-footer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    line-height: 1.7;
+    letter-spacing: 0.04em;
+  }
+
+  .gap-footer-text span { color: var(--red); }
+
+  /* ── MIDDLE: WHAT THE GAP COSTS ── */
+  .costs {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .costs-header {
+    padding: 72px 52px 52px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: end;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .costs-headline {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(44px, 5vw, 72px);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+  }
+  .costs-headline span { color: var(--red); }
+
+  .costs-desc {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.8;
+    max-width: 360px;
+  }
+
+  /* cost cards — different layout: 2 wide + 1 tall */
+  .cost-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--rule);
+  }
+
+  .cost-card {
+    background: var(--black);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.25s;
+  }
+  .cost-card:hover { background: rgba(220,38,38,0.04); }
+
+  .cost-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s;
+  }
+  .cost-card:hover::after { transform: scaleX(1); }
+
+  .cost-week {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .cost-num {
+    font-family: 'Anton', sans-serif;
+    font-size: 64px;
+    color: rgba(220,38,38,0.08);
+    line-height: 1;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    letter-spacing: 0.02em;
+  }
+
+  .cost-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  .cost-body {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.75;
+  }
+
+  /* ── CLIFFHANGER ── */
+  .cliff {
+    background: var(--red);
+    padding: 110px 52px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* scanlines on red */
+  .cliff::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.04) 3px,
+      rgba(0,0,0,0.04) 6px
+    );
+    pointer-events: none;
+  }
+
+  /* BIG "NOW" watermark */
+  .cliff-wm {
+    position: absolute;
+    bottom: -100px;
+    right: -40px;
+    font-family: 'Anton', sans-serif;
+    font-size: 500px;
+    color: rgba(0,0,0,0.08);
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+    letter-spacing: -0.02em;
+  }
+
+  .cliff-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .cliff-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .cliff-headline {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(52px, 6vw, 88px);
+    line-height: 0.93;
+    color: var(--white);
+    margin-bottom: 24px;
+    letter-spacing: 0.01em;
+  }
+  .cliff-headline .outline {
+    -webkit-text-stroke: 2px rgba(255,255,255,0.6);
+    color: transparent;
+  }
+
+  .cliff-body {
+    font-size: 16px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.78;
+    margin-bottom: 36px;
+    max-width: 420px;
+  }
+  .cliff-body strong { color: #fff; font-weight: 500; }
+
+  .btn-white {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--white);
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 18px 36px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-white:hover {
+    background: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+  }
+
+  .cliff-note {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.06em;
+    margin-top: 14px;
+  }
+
+  /* blurred briefing doc */
+  .briefing-wrap {
+    position: relative;
+  }
+
+  .briefing-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .briefing {
+    background: var(--black);
+    border: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .briefing-header {
+    background: var(--surface);
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .briefing-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--red);
+  }
+
+  .briefing-stamp {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.08em;
+  }
+
+  .briefing-content {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    filter: blur(5px);
+    opacity: 0.2;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .briefing-section {
+    border-left: 2px solid var(--red);
+    padding-left: 16px;
+  }
+
+  .bs-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .bs-body {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .bs-tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .bs-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    background: var(--rule);
+    padding: 3px 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .briefing-overlay {
+    position: absolute;
+    inset: 0;
+    top: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    background: rgba(8,8,8,0.75);
+    backdrop-filter: blur(2px);
+  }
+
+  .lock-icon { font-size: 22px; }
+
+  .lock-label {
+    font-family: 'Anton', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--red);
+  }
+
+  .lock-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.06em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes up {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes fadein {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.on { opacity: 1; transform: none; }
+  .d1 { transition-delay: 0.12s; }
+  .d2 { transition-delay: 0.24s; }
+  .d3 { transition-delay: 0.36s; }
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-badge">⚠ BREAKING</div>
+  <div class="ticker-scroll">
+    <div class="ticker-track">
+      <span class="ticker-item"><strong>AI ADOPTION GAP</strong> widening every week — are you on the right side?</span>
+      <span class="ticker-item ticker-sep"> ◆ </span>
+      <span class="ticker-item">Ed Hill · <strong>$20M+ revenue</strong> · automation-first business · 136K+ following</span>
+      <span class="ticker-item ticker-sep"> ◆ </span>
+      <span class="ticker-item"><strong>40+ pre-built AI templates</strong> inside the Space — ship this week</span>
+      <span class="ticker-item ticker-sep"> ◆ </span>
+      <span class="ticker-item">n8n · Voice AI · Lead systems · Content engines — all covered</span>
+      <span class="ticker-item ticker-sep"> ◆ </span>
+      <span class="ticker-item"><strong>AI ADOPTION GAP</strong> widening every week — are you on the right side?</span>
+      <span class="ticker-item ticker-sep"> ◆ </span>
+      <span class="ticker-item">Ed Hill · <strong>$20M+ revenue</strong> · automation-first business · 136K+ following</span>
+      <span class="ticker-item ticker-sep"> ◆ </span>
+      <span class="ticker-item"><strong>40+ pre-built AI templates</strong> inside the Space — ship this week</span>
+      <span class="ticker-item ticker-sep"> ◆ </span>
+      <span class="ticker-item">n8n · Voice AI · Lead systems · Content engines — all covered</span>
+      <span class="ticker-item ticker-sep"> ◆ </span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+    <div class="nav-logo">ED HILL · <span>AI</span> SPACE</div>
+  </div>
+  <div class="nav-mono">BROADCAST // ai_space_2025</div>
+</nav>
+
+<!-- ① HERO -->
+<section class="hero">
+  <div class="hero-inner">
+
+    <!-- LEFT -->
+    <div class="hero-left">
+      <div>
+        <div class="broadcast-label">Urgent Briefing — AI Adoption 2025</div>
+
+        <h1 class="hero-headline">
+          AI IS<br>
+          MOVING<br>
+          <span class="red">FAST.</span><br>
+          YOUR<br>
+          <span class="outline">BUSINESS</span><br>
+          SHOULD<br>
+          TOO.
+        </h1>
+
+        <p class="hero-sub">
+          Ed Hill's AI Space gives entrepreneurs and creators the knowledge, tools, and community to stay ahead in a world being reshaped by artificial intelligence. <strong>Every week you wait, the gap gets wider.</strong>
+        </p>
+
+        <a href="#" class="btn">
+          Join the AI Space <span class="arr">→</span>
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hs">
+          <div class="hs-n">$20M+</div>
+          <div class="hs-l">ED'S REVENUE</div>
+        </div>
+        <div class="hs">
+          <div class="hs-n">136K+</div>
+          <div class="hs-l">FOLLOWING</div>
+        </div>
+        <div class="hs">
+          <div class="hs-n">40+</div>
+          <div class="hs-l">AI TEMPLATES</div>
+        </div>
+        <div class="hs">
+          <div class="hs-n">$87/mo</div>
+          <div class="hs-l">LAUNCH PRICE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: GAP VISUALIZER -->
+    <div class="hero-right">
+      <div class="gap-label">// ai_adoption_gap.monitor — live</div>
+      <div class="gap-title">THE GAP IS <span>WIDENING.</span></div>
+
+      <div class="gap-bars" id="gapBars">
+
+        <div class="gap-week">
+          <div class="gap-week-label">WK 1</div>
+          <div class="gap-week-bars">
+            <div class="gap-row">
+              <div class="gap-bar-label insiders">AI Users</div>
+              <div class="gap-bar-track"><div class="gap-bar-fill red" data-w="35"></div></div>
+              <div class="gap-val">35%</div>
+            </div>
+            <div class="gap-row">
+              <div class="gap-bar-label others">Everyone</div>
+              <div class="gap-bar-track"><div class="gap-bar-fill grey" data-w="30"></div></div>
+              <div class="gap-val">30%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gap-week">
+          <div class="gap-week-label">WK 4</div>
+          <div class="gap-week-bars">
+            <div class="gap-row">
+              <div class="gap-bar-label insiders">AI Users</div>
+              <div class="gap-bar-track"><div class="gap-bar-fill red" data-w="58"></div></div>
+              <div class="gap-val">58%</div>
+            </div>
+            <div class="gap-row">
+              <div class="gap-bar-label others">Everyone</div>
+              <div class="gap-bar-track"><div class="gap-bar-fill grey" data-w="31"></div></div>
+              <div class="gap-val">31%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gap-week">
+          <div class="gap-week-label">WK 12</div>
+          <div class="gap-week-bars">
+            <div class="gap-row">
+              <div class="gap-bar-label insiders">AI Users</div>
+              <div class="gap-bar-track"><div class="gap-bar-fill red" data-w="82"></div></div>
+              <div class="gap-val">82%</div>
+            </div>
+            <div class="gap-row">
+              <div class="gap-bar-label others">Everyone</div>
+              <div class="gap-bar-track"><div class="gap-bar-fill grey" data-w="33"></div></div>
+              <div class="gap-val">33%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gap-week">
+          <div class="gap-week-label">TODAY</div>
+          <div class="gap-week-bars">
+            <div class="gap-row">
+              <div class="gap-bar-label insiders">AI Users</div>
+              <div class="gap-bar-track"><div class="gap-bar-fill red" data-w="97"></div></div>
+              <div class="gap-val">97%</div>
+            </div>
+            <div class="gap-row">
+              <div class="gap-bar-label others">Everyone</div>
+              <div class="gap-bar-track"><div class="gap-bar-fill grey" data-w="34"></div></div>
+              <div class="gap-val">34%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gap-now">
+          <div class="gap-now-label">⬆ YOU ARE HERE</div>
+          <div class="gap-now-cta">WHICH SIDE? →</div>
+        </div>
+      </div>
+
+      <div class="gap-footer">
+        <div class="gap-footer-text">
+          Every week that passes, AI gets more powerful<br>
+          and the gap gets <span>wider and harder to close.</span><br>
+          The AI Space puts you on the right side — now.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ② WHAT THE GAP COSTS YOU -->
+<section class="costs">
+  <div class="costs-header reveal">
+    <h2 class="costs-headline">
+      WHAT THE<br>
+      <span>GAP</span> COSTS<br>
+      YOU.
+    </h2>
+    <p class="costs-desc">
+      Every week you're not learning AI, someone in your industry is. Here's exactly what that delay looks like in real terms.
+    </p>
+  </div>
+
+  <div class="cost-grid">
+    <div class="cost-card reveal">
+      <div class="cost-num">01</div>
+      <div class="cost-week">// Week by Week</div>
+      <div class="cost-title">Your competitors automate what you still do manually</div>
+      <p class="cost-body">While you handle it by hand, they've got AI voice agents answering calls, lead systems filling pipelines, and content engines publishing daily — automatically.</p>
+    </div>
+
+    <div class="cost-card reveal d1">
+      <div class="cost-num">02</div>
+      <div class="cost-week">// Month by Month</div>
+      <div class="cost-title">The tools get more powerful and the learning curve steeper</div>
+      <p class="cost-body">AI isn't slowing down. Every month you wait, there's more to learn and less time to get ahead of it. The people who started 6 months ago have a compounding advantage you can't buy back.</p>
+    </div>
+
+    <div class="cost-card reveal d2">
+      <div class="cost-num">03</div>
+      <div class="cost-week">// Year by Year</div>
+      <div class="cost-title">An unfair advantage that lasts — or a gap too wide to close</div>
+      <p class="cost-body">Ed built a $20M+ business with an automation-first mindset. The window to build that kind of advantage is still open. The AI Space is how you get in before it closes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ③ CLIFFHANGER -->
+<section class="cliff">
+  <div class="cliff-wm">NOW</div>
+
+  <div class="cliff-inner">
+    <div class="reveal">
+      <div class="cliff-label">// inside the AI Space</div>
+      <h2 class="cliff-headline">
+        GET ON THE<br>
+        RIGHT<br>
+        <span class="outline">SIDE.</span>
+      </h2>
+      <p class="cliff-body">
+        Practical insights. Real strategies. <strong>A community that moves as fast as the technology itself.</strong> 40+ pre-built templates. Ed's exact systems. Weekly briefings on what's new and what matters.
+      </p>
+      <a href="#" class="btn-white">Join the AI Space →</a>
+      <span class="cliff-note">// $87/month launch price · beginner-friendly · cancel anytime</span>
+    </div>
+
+    <!-- blurred briefing doc -->
+    <div class="briefing-wrap reveal d2">
+      <div class="briefing-label">// weekly briefing — members only</div>
+      <div class="briefing">
+        <div class="briefing-header">
+          <div class="briefing-title">⚡ AI SPACE WEEKLY BRIEFING</div>
+          <div class="briefing-stamp">CLASSIFIED · MEMBERS ONLY</div>
+        </div>
+        <div class="briefing-content">
+          <div class="briefing-section">
+            <div class="bs-title">// This Week's AI Moves</div>
+            <div class="bs-body">3 tools that changed this week + how to use them before your competitors do. Updated every Monday, deployed by Tuesday.</div>
+            <div class="bs-tags">
+              <div class="bs-tag">n8n update</div>
+              <div class="bs-tag">Claude 4</div>
+              <div class="bs-tag">Voice AI</div>
+            </div>
+          </div>
+          <div class="briefing-section">
+            <div class="bs-title">// Template Drop</div>
+            <div class="bs-body">AI lead scraping system — Clay + n8n. Fills your pipeline with 200+ qualified leads daily, automated. Step-by-step setup included.</div>
+            <div class="bs-tags">
+              <div class="bs-tag">40+ templates</div>
+              <div class="bs-tag">pre-built</div>
+            </div>
+          </div>
+          <div class="briefing-section">
+            <div class="bs-title">// Community Signal</div>
+            <div class="bs-body">What 1,000+ AI Space members are building this week. Real workflows, real results, no theory.</div>
+          </div>
+        </div>
+        <div class="briefing-overlay">
+          <div class="lock-icon">🔒</div>
+          <div class="lock-label">MEMBERS ONLY</div>
+          <div class="lock-sub">// join to access weekly briefings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // scroll reveal
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(e => e.forEach(x => x.isIntersecting && x.target.classList.add('on')), { threshold: 0.08 });
+  els.forEach(el => io.observe(el));
+
+  // animate gap bars on load
+  setTimeout(() => {
+    document.querySelectorAll('.gap-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 900);
+</script>
+</body>
+</html>
